@@ -1,0 +1,36 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:leidy_cleaner_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+app:
+  security:
+    public-endpoints:
+      - /api/v1/health
+      - /api/v1/auth/login
+      - /api/v1/regioes
+      - /api/v1/usuarios/clientes
+      - /api/v1/usuarios/profissionais
+      - /api/v1/usuarios/profissionais/pre-cadastro-completo
+      - /api/v1/webhooks/**
+    cors-allowed-origin-patterns:
+      - http://localhost
+      - http://localhost:5173
+      - http://127.0.0.1
+      - http://127.0.0.1:5173
+      - capacitor://localhost
+      - ionic://localhost
+      - http://172.*.*.*:5173
+  asaas:
+    webhook-token: test-webhook-token
+  convites:
+    expiracao:
+      scheduler-enabled: false
