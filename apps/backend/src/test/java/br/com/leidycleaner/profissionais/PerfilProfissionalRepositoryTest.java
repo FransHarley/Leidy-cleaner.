@@ -92,6 +92,7 @@ class PerfilProfissionalRepositoryTest {
                         regiao.getId(),
                         DiaSemana.QUINTA,
                         LocalTime.of(10, 0),
+                        LocalTime.of(12, 0),
                         StatusConta.ATIVA,
                         StatusAprovacaoProfissional.APROVADO,
                         StatusVerificacao.APROVADO
@@ -103,6 +104,33 @@ class PerfilProfissionalRepositoryTest {
         assertThat(idsRetornados)
                 .contains(aprovadaAtual.getId())
                 .doesNotContain(aprovadaDepoisRejeitada.getId(), aprovadaDepoisEmAnalise.getId());
+    }
+
+    @Test
+    void elegibilidadeExigeDisponibilidadeAteOFimDoServico() {
+        RegiaoAtendimento regiao = regiaoAtendimentoRepository.findByAtivoTrueOrderByNomeAsc().get(0);
+        PerfilProfissional perfil = criarProfissionalComBaseElegivel(
+                "repo.elegivel.janela@example.com",
+                "81422233344",
+                "Profissional com janela curta",
+                regiao
+        );
+        criarDocumentoAnalisado(perfil.getUsuario(), StatusVerificacao.APROVADO);
+
+        List<Long> idsRetornados = perfilProfissionalRepository.findElegiveisParaSolicitacao(
+                        regiao.getId(),
+                        DiaSemana.QUINTA,
+                        LocalTime.of(10, 0),
+                        LocalTime.of(13, 0),
+                        StatusConta.ATIVA,
+                        StatusAprovacaoProfissional.APROVADO,
+                        StatusVerificacao.APROVADO
+                )
+                .stream()
+                .map(PerfilProfissional::getId)
+                .toList();
+
+        assertThat(idsRetornados).doesNotContain(perfil.getId());
     }
 
     private PerfilProfissional criarProfissionalComBaseElegivel(

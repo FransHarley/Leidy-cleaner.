@@ -47,6 +47,20 @@ public interface SolicitacaoFaxinaRepository extends JpaRepository<SolicitacaoFa
             @Param("usuarioId") Long usuarioId
     );
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select solicitacao
+            from SolicitacaoFaxina solicitacao
+            join solicitacao.cliente cliente
+            join cliente.usuario usuario
+            where solicitacao.id = :id
+              and usuario.id = :usuarioId
+            """)
+    Optional<SolicitacaoFaxina> findByIdAndClienteUsuarioIdForUpdate(
+            @Param("id") Long id,
+            @Param("usuarioId") Long usuarioId
+    );
+
     @Query("""
             select solicitacao
             from SolicitacaoFaxina solicitacao

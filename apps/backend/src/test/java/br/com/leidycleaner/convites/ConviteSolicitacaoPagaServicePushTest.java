@@ -14,6 +14,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -23,6 +24,7 @@ import br.com.leidycleaner.convites.service.ConviteSolicitacaoPagaService;
 import br.com.leidycleaner.core.exception.BusinessException;
 import br.com.leidycleaner.notificacoes.entity.DispositivoPush;
 import br.com.leidycleaner.notificacoes.entity.PlataformaPush;
+import br.com.leidycleaner.notificacoes.provider.EnviarPushCommand;
 import br.com.leidycleaner.notificacoes.provider.PushNotificationProvider;
 import br.com.leidycleaner.notificacoes.provider.PushNotificationResult;
 import br.com.leidycleaner.notificacoes.repository.DispositivoPushRepository;
@@ -59,7 +61,7 @@ class ConviteSolicitacaoPagaServicePushTest {
                 pushNotificationProvider
         );
 
-        Usuario profissional = createProfissionalUsuario(1L);
+        Usuario profissional = createProfissionalUsuario(101L);
         PerfilProfissional perfilProfissional = mock(PerfilProfissional.class);
         SolicitacaoProfissionalSelecionado selecionado = mock(SolicitacaoProfissionalSelecionado.class);
         SolicitacaoFaxina solicitacao = mock(SolicitacaoFaxina.class);
@@ -68,6 +70,7 @@ class ConviteSolicitacaoPagaServicePushTest {
         given(solicitacao.getStatus()).willReturn(StatusSolicitacao.AGUARDANDO_PAGAMENTO);
         given(selecionado.getProfissional()).willReturn(perfilProfissional);
         given(perfilProfissional.getId()).willReturn(1L);
+        given(perfilProfissional.getUsuario()).willReturn(profissional);
         given(solicitacaoProfissionalSelecionadoRepository.findBySolicitacaoIdOrderByOrdemEscolhaAsc(100L))
                 .willReturn(List.of(selecionado));
         given(conviteProfissionalRepository.existsBySolicitacaoId(100L)).willReturn(false);
@@ -76,7 +79,7 @@ class ConviteSolicitacaoPagaServicePushTest {
 
         // Mock dispositivos ativos
         DispositivoPush dispositivo = createDispositivoPush(1L, profissional, "fcm-token-123");
-        given(dispositivoPushRepository.findByUsuario_IdAndAtivoTrue(1L)).willReturn(List.of(dispositivo));
+        given(dispositivoPushRepository.findByUsuario_IdAndAtivoTrue(101L)).willReturn(List.of(dispositivo));
         given(pushNotificationProvider.enviar(any())).willReturn(
                 new PushNotificationResult(true, "ENVIADO", "Push enviado com sucesso")
         );
@@ -94,6 +97,9 @@ class ConviteSolicitacaoPagaServicePushTest {
 
         // Verifica que push foi tentado para o dispositivo ativo
         then(pushNotificationProvider).should(times(1)).enviar(any());
+        ArgumentCaptor<EnviarPushCommand> commandCaptor = ArgumentCaptor.forClass(EnviarPushCommand.class);
+        then(pushNotificationProvider).should().enviar(commandCaptor.capture());
+        assertThat(commandCaptor.getValue().usuarioId()).isEqualTo(101L);
         then(solicitacao).should(times(1)).marcarPagaAguardandoAceite();
     }
 
@@ -107,7 +113,7 @@ class ConviteSolicitacaoPagaServicePushTest {
                 pushNotificationProvider
         );
 
-        Usuario profissional = createProfissionalUsuario(2L);
+        Usuario profissional = createProfissionalUsuario(102L);
         PerfilProfissional perfilProfissional = mock(PerfilProfissional.class);
         SolicitacaoProfissionalSelecionado selecionado = mock(SolicitacaoProfissionalSelecionado.class);
         SolicitacaoFaxina solicitacao = mock(SolicitacaoFaxina.class);
@@ -116,6 +122,7 @@ class ConviteSolicitacaoPagaServicePushTest {
         given(solicitacao.getStatus()).willReturn(StatusSolicitacao.AGUARDANDO_PAGAMENTO);
         given(selecionado.getProfissional()).willReturn(perfilProfissional);
         given(perfilProfissional.getId()).willReturn(2L);
+        given(perfilProfissional.getUsuario()).willReturn(profissional);
         given(solicitacaoProfissionalSelecionadoRepository.findBySolicitacaoIdOrderByOrdemEscolhaAsc(101L))
                 .willReturn(List.of(selecionado));
         given(conviteProfissionalRepository.existsBySolicitacaoId(101L)).willReturn(false);
@@ -124,7 +131,7 @@ class ConviteSolicitacaoPagaServicePushTest {
 
         // Mock dispositivo ativo mas push falha
         DispositivoPush dispositivo = createDispositivoPush(2L, profissional, "fcm-token-falha");
-        given(dispositivoPushRepository.findByUsuario_IdAndAtivoTrue(2L)).willReturn(List.of(dispositivo));
+        given(dispositivoPushRepository.findByUsuario_IdAndAtivoTrue(102L)).willReturn(List.of(dispositivo));
         given(pushNotificationProvider.enviar(any())).willReturn(
                 new PushNotificationResult(false, "FIREBASE_ERROR", "Falha ao enviar push")
         );
@@ -156,7 +163,7 @@ class ConviteSolicitacaoPagaServicePushTest {
                 pushNotificationProvider
         );
 
-        Usuario profissional = createProfissionalUsuario(3L);
+        Usuario profissional = createProfissionalUsuario(103L);
         PerfilProfissional perfilProfissional = mock(PerfilProfissional.class);
         SolicitacaoProfissionalSelecionado selecionado = mock(SolicitacaoProfissionalSelecionado.class);
         SolicitacaoFaxina solicitacao = mock(SolicitacaoFaxina.class);
@@ -165,6 +172,7 @@ class ConviteSolicitacaoPagaServicePushTest {
         given(solicitacao.getStatus()).willReturn(StatusSolicitacao.AGUARDANDO_PAGAMENTO);
         given(selecionado.getProfissional()).willReturn(perfilProfissional);
         given(perfilProfissional.getId()).willReturn(3L);
+        given(perfilProfissional.getUsuario()).willReturn(profissional);
         given(solicitacaoProfissionalSelecionadoRepository.findBySolicitacaoIdOrderByOrdemEscolhaAsc(102L))
                 .willReturn(List.of(selecionado));
         given(conviteProfissionalRepository.existsBySolicitacaoId(102L)).willReturn(false);
@@ -172,7 +180,7 @@ class ConviteSolicitacaoPagaServicePushTest {
                 .willReturn(java.util.Optional.empty());
 
         // Mock: nenhum dispositivo ativo
-        given(dispositivoPushRepository.findByUsuario_IdAndAtivoTrue(3L)).willReturn(List.of());
+        given(dispositivoPushRepository.findByUsuario_IdAndAtivoTrue(103L)).willReturn(List.of());
 
         ConviteProfissional conviteCriado = mock(ConviteProfissional.class);
         given(conviteCriado.getId()).willReturn(12L);
@@ -192,7 +200,9 @@ class ConviteSolicitacaoPagaServicePushTest {
     }
 
     private Usuario createProfissionalUsuario(Long id) {
-        return mock(Usuario.class);
+        Usuario usuario = mock(Usuario.class);
+        given(usuario.getId()).willReturn(id);
+        return usuario;
     }
 
     private DispositivoPush createDispositivoPush(Long dispositivoId, Usuario usuario, String token) {

@@ -2,6 +2,7 @@ package br.com.leidycleaner.solicitacoes.service;
 
 import java.text.Normalizer;
 import java.time.DayOfWeek;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -17,6 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.com.leidycleaner.clientes.entity.PerfilCliente;
 import br.com.leidycleaner.clientes.repository.PerfilClienteRepository;
+import br.com.leidycleaner.atendimentos.entity.AtendimentoFaxina;
+import br.com.leidycleaner.atendimentos.entity.StatusAtendimento;
+import br.com.leidycleaner.atendimentos.repository.AtendimentoFaxinaRepository;
 import br.com.leidycleaner.configuracoes.service.ConfiguracaoPrecoService;
 import br.com.leidycleaner.configuracoes.service.ConfiguracaoPrecoService.ValoresCalculadosPreco;
 import br.com.leidycleaner.core.exception.BusinessException;
@@ -52,8 +56,14 @@ import br.com.leidycleaner.verificacao.entity.StatusVerificacao;
 public class SolicitacaoFaxinaService {
 
     private static final ZoneId FUSO_ATENDIMENTO = ZoneId.of("America/Sao_Paulo");
+    private static final List<StatusAtendimento> STATUS_ATENDIMENTOS_ATIVOS = List.of(
+            StatusAtendimento.AGUARDANDO_PAGAMENTO,
+            StatusAtendimento.CONFIRMADO,
+            StatusAtendimento.EM_EXECUCAO
+    );
 
     private final SolicitacaoFaxinaRepository solicitacaoFaxinaRepository;
+    private final AtendimentoFaxinaRepository atendimentoFaxinaRepository;
     private final PerfilClienteRepository perfilClienteRepository;
     private final EnderecoRepository enderecoRepository;
     private final RegiaoAtendimentoRepository regiaoAtendimentoRepository;
@@ -64,6 +74,7 @@ public class SolicitacaoFaxinaService {
 
     public SolicitacaoFaxinaService(
             SolicitacaoFaxinaRepository solicitacaoFaxinaRepository,
+            AtendimentoFaxinaRepository atendimentoFaxinaRepository,
             PerfilClienteRepository perfilClienteRepository,
             EnderecoRepository enderecoRepository,
             RegiaoAtendimentoRepository regiaoAtendimentoRepository,
@@ -73,6 +84,7 @@ public class SolicitacaoFaxinaService {
             ConfiguracaoPrecoService configuracaoPrecoService
     ) {
         this.solicitacaoFaxinaRepository = solicitacaoFaxinaRepository;
+        this.atendimentoFaxinaRepository = atendimentoFaxinaRepository;
         this.perfilClienteRepository = perfilClienteRepository;
         this.enderecoRepository = enderecoRepository;
         this.regiaoAtendimentoRepository = regiaoAtendimentoRepository;
@@ -313,17 +325,51 @@ public class SolicitacaoFaxinaService {
 
     private List<PerfilProfissional> buscarProfissionaisElegiveis(SolicitacaoFaxina solicitacao) {
         var dataHoraLocal = solicitacao.getDataHoraDesejada().atZoneSameInstant(FUSO_ATENDIMENTO);
+        var fimDataHoraLocal = dataHoraLocal.plusHours(solicitacao.getDuracaoEstimadaHoras());
+        if (!dataHoraLocal.toLocalDate().equals(fimDataHoraLocal.toLocalDate())) {
+            return List.of();
+        }
+
         DiaSemana diaSemana = mapearDiaSemana(dataHoraLocal.getDayOfWeek());
         var horario = dataHoraLocal.toLocalTime();
+        var horarioFim = fimDataHoraLocal.toLocalTime();
 
-        return perfilProfissionalRepository.findElegiveisParaSolicitacao(
+        List<PerfilProfissional> profissionaisElegiveis = perfilProfissionalRepository.findElegiveisParaSolicitacao(
                 solicitacao.getRegiao().getId(),
                 diaSemana,
                 horario,
+                horarioFim,
                 StatusConta.ATIVA,
                 StatusAprovacaoProfissional.APROVADO,
                 StatusVerificacao.APROVADO
         );
+        if (profissionaisElegiveis.isEmpty()) {
+            return profissionaisElegiveis;
+        }
+
+        OffsetDateTime inicio = solicitacao.getDataHoraDesejada();
+        OffsetDateTime fim = inicio.plusHours(solicitacao.getDuracaoEstimadaHoras());
+        Set<Long> profissionaisComConflito = atendimentoFaxinaRepository.findActiveForProfessionalsStartingBefore(
+                        profissionaisElegiveis.stream().map(PerfilProfissional::getId).toList(),
+                        STATUS_ATENDIMENTOS_ATIVOS,
+                        fim
+                )
+                .stream()
+                .filter(atendimento -> conflitaCom(atendimento, inicio, fim))
+                .map(atendimento -> atendimento.getProfissional().getId())
+                .collect(HashSet::new, Set::add, Set::addAll);
+
+        return profissionaisElegiveis.stream()
+                .filter(perfil -> !profissionaisComConflito.contains(perfil.getId()))
+                .toList();
+    }
+
+    private boolean conflitaCom(AtendimentoFaxina existente, OffsetDateTime inicio, OffsetDateTime fim) {
+        OffsetDateTime inicioExistente = existente.getInicioPrevistoEm();
+        OffsetDateTime fimExistente = inicioExistente.plusHours(
+                existente.getSolicitacao().getDuracaoEstimadaHoras()
+        );
+        return inicioExistente.isBefore(fim) && fimExistente.isAfter(inicio);
     }
 
     private List<SolicitacaoProfissionalSelecionado> salvarSelecaoUnica(

@@ -118,10 +118,16 @@ public class PagamentoService {
     }
 
     private PagamentoDto criarPorSolicitacao(Long usuarioId, PagamentoRequest request) {
-        SolicitacaoFaxina solicitacao = buscarSolicitacaoDoCliente(usuarioId, request.solicitacaoId());
+        SolicitacaoFaxina solicitacao = solicitacaoFaxinaRepository
+                .findByIdAndClienteUsuarioIdForUpdate(request.solicitacaoId(), usuarioId)
+                .orElseThrow(() -> new BusinessException(
+                        "SOLICITACAO_NOT_FOUND",
+                        "Solicitacao nao encontrada",
+                        HttpStatus.NOT_FOUND
+                ));
         validarSolicitacaoAguardandoPagamento(solicitacao);
         validarSolicitacaoComUmaProfissionalSelecionada(solicitacao);
-        if (pagamentoRepository.existsBySolicitacaoId(solicitacao.getId())) {
+        if (pagamentoRepository.findBySolicitacaoIdForUpdate(solicitacao.getId()).isPresent()) {
             throw new BusinessException("PAGAMENTO_JA_EXISTE", "Solicitacao ja possui pagamento", HttpStatus.CONFLICT);
         }
         String asaasCustomerId = obterOuCriarAsaasCustomerId(solicitacao.getCliente());

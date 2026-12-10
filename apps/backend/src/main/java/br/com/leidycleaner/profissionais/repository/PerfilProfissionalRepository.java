@@ -7,9 +7,11 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import jakarta.persistence.LockModeType;
 import br.com.leidycleaner.profissionais.entity.DiaSemana;
 import br.com.leidycleaner.profissionais.entity.PerfilProfissional;
 import br.com.leidycleaner.profissionais.entity.StatusAprovacaoProfissional;
@@ -28,6 +30,10 @@ public interface PerfilProfissionalRepository extends JpaRepository<PerfilProfis
     List<PerfilProfissional> findByIdIn(Collection<Long> ids);
 
     long countByStatusAprovacaoIn(Collection<StatusAprovacaoProfissional> statuses);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select perfil from PerfilProfissional perfil where perfil.id = :id")
+    Optional<PerfilProfissional> findByIdForUpdate(@Param("id") Long id);
 
     @Query("""
             select perfil
@@ -69,7 +75,7 @@ public interface PerfilProfissionalRepository extends JpaRepository<PerfilProfis
                     and disponibilidade.diaSemana = :diaSemana
                     and disponibilidade.ativo = true
                     and disponibilidade.horaInicio <= :horario
-                    and disponibilidade.horaFim >= :horario
+                    and disponibilidade.horaFim >= :horarioFim
               )
               and exists (
                   select documento.id
@@ -98,6 +104,7 @@ public interface PerfilProfissionalRepository extends JpaRepository<PerfilProfis
             @Param("regiaoId") Long regiaoId,
             @Param("diaSemana") DiaSemana diaSemana,
             @Param("horario") LocalTime horario,
+            @Param("horarioFim") LocalTime horarioFim,
             @Param("statusConta") StatusConta statusConta,
             @Param("statusAprovacao") StatusAprovacaoProfissional statusAprovacao,
             @Param("statusVerificacao") StatusVerificacao statusVerificacao

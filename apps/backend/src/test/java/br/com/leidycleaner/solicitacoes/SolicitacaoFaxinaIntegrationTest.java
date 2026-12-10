@@ -655,7 +655,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         criarProfissionalConfigurada(
                 "m3b.conta-inativa@example.com",
@@ -668,7 +668,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         criarProfissionalConfigurada(
                 "m3b.perfil-pendente@example.com",
@@ -681,7 +681,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         criarProfissionalConfigurada(
                 "m3b.verificacao-pendente@example.com",
@@ -694,7 +694,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         criarProfissionalConfigurada(
                 "m3b.fora-regiao@example.com",
@@ -707,7 +707,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(outraRegiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         criarProfissionalConfigurada(
                 "m3b.inativa-chamados@example.com",
@@ -720,7 +720,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         criarProfissionalConfigurada(
                 "m3b.sem-disponibilidade@example.com",
@@ -766,7 +766,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         Long maiorTotalId = criarProfissionalConfigurada(
                 "m3b.ordenacao-maior-total@example.com",
@@ -779,7 +779,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         Long empateNomeAId = criarProfissionalConfigurada(
                 "m3b.ordenacao-ana@example.com",
@@ -792,7 +792,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         Long empateNomeBId = criarProfissionalConfigurada(
                 "m3b.ordenacao-bruna@example.com",
@@ -805,7 +805,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         Long semAvaliacoesId = criarProfissionalConfigurada(
                 "m3b.ordenacao-sem-avaliacoes@example.com",
@@ -818,7 +818,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
 
         atualizarAgregadosProfissional(melhorNotaId, "4.90", 2);
@@ -865,7 +865,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         ProfissionalConfigurada aprovadaDepoisRejeitada = criarProfissionalConfiguradaComToken(
                 "m3b.verificacao-rejeitada@example.com",
@@ -878,7 +878,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         adicionarDocumentoVerificacaoAnalisado(aprovadaDepoisRejeitada.tokenProfissional(), tokenAdmin, "REJEITADO");
 
@@ -893,7 +893,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         adicionarDocumentoVerificacaoAnalisado(aprovadaDepoisEmAnalise.tokenProfissional(), tokenAdmin, "EM_ANALISE");
 
@@ -908,7 +908,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoSolicitacaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
 
         String response = mockMvc.perform(get("/api/v1/solicitacoes/{id}/profissionais-disponiveis", solicitacaoId)
@@ -992,7 +992,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
 
         mockMvc.perform(post("/api/v1/solicitacoes/{id}/selecionados", solicitacaoId)
@@ -1019,8 +1019,8 @@ class SolicitacaoFaxinaIntegrationTest {
         String tokenCliente = criarClienteELogar("m3c.selecao-multipla-cliente@example.com");
         Long regiaoId = segundaRegiaoId();
         Long solicitacaoId = criarSolicitacao(tokenCliente, criarEndereco(tokenCliente), regiaoId, "FAXINA_RESIDENCIAL");
-        Long primeira = criarProfissionalConfigurada("m3c.multipla-primeira@example.com", "72222233344", "Profissional Multipla Primeira", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "12:00");
-        Long segunda = criarProfissionalConfigurada("m3c.multipla-segunda@example.com", "72322233344", "Profissional Multipla Segunda", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "12:00");
+        Long primeira = criarProfissionalConfigurada("m3c.multipla-primeira@example.com", "72222233344", "Profissional Multipla Primeira", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "18:00");
+        Long segunda = criarProfissionalConfigurada("m3c.multipla-segunda@example.com", "72322233344", "Profissional Multipla Segunda", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "18:00");
 
         mockMvc.perform(post("/api/v1/solicitacoes/{id}/selecionados", solicitacaoId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenCliente)
@@ -1042,8 +1042,8 @@ class SolicitacaoFaxinaIntegrationTest {
         String tokenCliente = criarClienteELogar("m3c.substitui-cliente@example.com");
         Long regiaoId = primeiraRegiaoId();
         Long solicitacaoId = criarSolicitacao(tokenCliente, criarEndereco(tokenCliente), regiaoId, "FAXINA_RESIDENCIAL");
-        Long primeira = criarProfissionalConfigurada("m3c.substitui-primeira@example.com", "72522233344", "Profissional Substitui Primeira", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "12:00");
-        Long segunda = criarProfissionalConfigurada("m3c.substitui-segunda@example.com", "72622233344", "Profissional Substitui Segunda", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "12:00");
+        Long primeira = criarProfissionalConfigurada("m3c.substitui-primeira@example.com", "72522233344", "Profissional Substitui Primeira", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "18:00");
+        Long segunda = criarProfissionalConfigurada("m3c.substitui-segunda@example.com", "72622233344", "Profissional Substitui Segunda", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "18:00");
 
         selecionarProfissionais(tokenCliente, solicitacaoId, List.of(primeira));
 
@@ -1079,7 +1079,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
 
         selecionarProfissionais(tokenCliente, solicitacaoId, List.of(profissional.perfilId()));
@@ -1115,7 +1115,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         ProfissionalConfigurada outra = criarProfissionalConfiguradaComToken(
                 "m4a.outra-profissional@example.com",
@@ -1128,7 +1128,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         selecionarProfissionais(tokenCliente, solicitacaoId, List.of(convidada.perfilId()));
         criarConvitesLegadosParaTeste(solicitacaoId, List.of(convidada.perfilId()));
@@ -1175,7 +1175,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         selecionarProfissionais(tokenCliente, solicitacaoId, List.of(profissional.perfilId()));
         criarConvitesLegadosParaTeste(solicitacaoId, List.of(profissional.perfilId()));
@@ -1199,8 +1199,8 @@ class SolicitacaoFaxinaIntegrationTest {
         String tokenCliente = criarClienteELogar("m4b.recusa-outra-cliente@example.com");
         Long regiaoId = segundaRegiaoId();
         Long solicitacaoId = criarSolicitacao(tokenCliente, criarEndereco(tokenCliente), regiaoId, "FAXINA_RESIDENCIAL");
-        ProfissionalConfigurada convidada = criarProfissionalConfiguradaComToken("m4b.recusa-dona@example.com", "74222233344", "Profissional Dona Convite", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "12:00");
-        ProfissionalConfigurada outra = criarProfissionalConfiguradaComToken("m4b.recusa-outra@example.com", "74322233344", "Profissional Outra Recusa", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "12:00");
+        ProfissionalConfigurada convidada = criarProfissionalConfiguradaComToken("m4b.recusa-dona@example.com", "74222233344", "Profissional Dona Convite", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "18:00");
+        ProfissionalConfigurada outra = criarProfissionalConfiguradaComToken("m4b.recusa-outra@example.com", "74322233344", "Profissional Outra Recusa", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "18:00");
         selecionarProfissionais(tokenCliente, solicitacaoId, List.of(convidada.perfilId()));
         criarConvitesLegadosParaTeste(solicitacaoId, List.of(convidada.perfilId()));
         Long conviteId = primeiroConviteId(convidada.tokenProfissional());
@@ -1219,8 +1219,8 @@ class SolicitacaoFaxinaIntegrationTest {
         String tokenCliente = criarClienteELogar("m4c.aceite-cliente@example.com");
         Long regiaoId = primeiraRegiaoId();
         Long solicitacaoId = criarSolicitacao(tokenCliente, criarEndereco(tokenCliente), regiaoId, "FAXINA_RESIDENCIAL");
-        ProfissionalConfigurada vencedora = criarProfissionalConfiguradaComToken("m4c.vencedora@example.com", "74422233344", "Profissional Vencedora", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "12:00");
-        ProfissionalConfigurada concorrente = criarProfissionalConfiguradaComToken("m4c.concorrente@example.com", "74522233344", "Profissional Concorrente", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "12:00");
+        ProfissionalConfigurada vencedora = criarProfissionalConfiguradaComToken("m4c.vencedora@example.com", "74422233344", "Profissional Vencedora", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "18:00");
+        ProfissionalConfigurada concorrente = criarProfissionalConfiguradaComToken("m4c.concorrente@example.com", "74522233344", "Profissional Concorrente", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "18:00");
         criarConvitesLegadosParaTeste(solicitacaoId, List.of(vencedora.perfilId(), concorrente.perfilId()));
         Long conviteVencedorId = primeiroConviteId(vencedora.tokenProfissional());
         Long conviteConcorrenteId = primeiroConviteId(concorrente.tokenProfissional());
@@ -1265,8 +1265,8 @@ class SolicitacaoFaxinaIntegrationTest {
         String tokenCliente = criarClienteELogar("m4c.segundo-aceite-cliente@example.com");
         Long regiaoId = segundaRegiaoId();
         Long solicitacaoId = criarSolicitacao(tokenCliente, criarEndereco(tokenCliente), regiaoId, "FAXINA_RESIDENCIAL");
-        ProfissionalConfigurada primeira = criarProfissionalConfiguradaComToken("m4c.primeira-aceite@example.com", "74622233344", "Profissional Primeira Aceite", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "12:00");
-        ProfissionalConfigurada segunda = criarProfissionalConfiguradaComToken("m4c.segunda-aceite@example.com", "74722233344", "Profissional Segunda Aceite", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "12:00");
+        ProfissionalConfigurada primeira = criarProfissionalConfiguradaComToken("m4c.primeira-aceite@example.com", "74622233344", "Profissional Primeira Aceite", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "18:00");
+        ProfissionalConfigurada segunda = criarProfissionalConfiguradaComToken("m4c.segunda-aceite@example.com", "74722233344", "Profissional Segunda Aceite", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "18:00");
         criarConvitesLegadosParaTeste(solicitacaoId, List.of(primeira.perfilId(), segunda.perfilId()));
 
         mockMvc.perform(post("/api/v1/convites/{id}/aceitar", primeiroConviteId(primeira.tokenProfissional()))
@@ -1287,7 +1287,7 @@ class SolicitacaoFaxinaIntegrationTest {
         String tokenCliente = criarClienteELogar("m4c.expirado-cliente@example.com");
         Long regiaoId = primeiraRegiaoId();
         Long solicitacaoId = criarSolicitacao(tokenCliente, criarEndereco(tokenCliente), regiaoId, "FAXINA_RESIDENCIAL");
-        ProfissionalConfigurada profissional = criarProfissionalConfiguradaComToken("m4c.expirado-profissional@example.com", "74822233344", "Profissional Convite Expirado", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "12:00");
+        ProfissionalConfigurada profissional = criarProfissionalConfiguradaComToken("m4c.expirado-profissional@example.com", "74822233344", "Profissional Convite Expirado", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "18:00");
         selecionarProfissionais(tokenCliente, solicitacaoId, List.of(profissional.perfilId()));
         criarConvitesLegadosParaTeste(solicitacaoId, List.of(profissional.perfilId()));
         Long conviteId = primeiroConviteId(profissional.tokenProfissional());
@@ -1539,7 +1539,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
 
         mockMvc.perform(post("/api/v1/convites/{id}/aceitar", convitePago.conviteId())
@@ -4444,7 +4444,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         AtendimentoCriado primeiro = criarAtendimentoFinalizadoComProfissional(
                 "m8.agregados-primeiro",
@@ -5152,7 +5152,7 @@ class SolicitacaoFaxinaIntegrationTest {
         String tokenCliente = criarClienteELogar("m3c.duplicada-cliente@example.com");
         Long regiaoId = primeiraRegiaoId();
         Long solicitacaoId = criarSolicitacao(tokenCliente, criarEndereco(tokenCliente), regiaoId, "FAXINA_RESIDENCIAL");
-        Long profissionalId = criarProfissionalConfigurada("m3c.duplicada-profissional@example.com", "72822233344", "Profissional Duplicada", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "12:00");
+        Long profissionalId = criarProfissionalConfigurada("m3c.duplicada-profissional@example.com", "72822233344", "Profissional Duplicada", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "18:00");
 
         mockMvc.perform(post("/api/v1/solicitacoes/{id}/selecionados", solicitacaoId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenCliente)
@@ -5170,7 +5170,7 @@ class SolicitacaoFaxinaIntegrationTest {
         String tokenCliente = criarClienteELogar("m3c.nao-elegivel-cliente@example.com");
         Long regiaoId = primeiraRegiaoId();
         Long solicitacaoId = criarSolicitacao(tokenCliente, criarEndereco(tokenCliente), regiaoId, "FAXINA_RESIDENCIAL");
-        Long naoElegivelId = criarProfissionalConfigurada("m3c.nao-elegivel-profissional@example.com", "72922233344", "Profissional Nao Elegivel", "ATIVA", "APROVADO", true, "PENDENTE", List.of(regiaoId), "QUINTA", "08:00", "12:00");
+        Long naoElegivelId = criarProfissionalConfigurada("m3c.nao-elegivel-profissional@example.com", "72922233344", "Profissional Nao Elegivel", "ATIVA", "APROVADO", true, "PENDENTE", List.of(regiaoId), "QUINTA", "08:00", "18:00");
 
         mockMvc.perform(post("/api/v1/solicitacoes/{id}/selecionados", solicitacaoId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenCliente)
@@ -5199,7 +5199,7 @@ class SolicitacaoFaxinaIntegrationTest {
         String tokenOutra = criarClienteELogar("m3c.outra-selecao@example.com");
         Long regiaoId = segundaRegiaoId();
         Long solicitacaoId = criarSolicitacao(tokenDona, criarEndereco(tokenDona), regiaoId, "FAXINA_RESIDENCIAL");
-        ProfissionalConfigurada profissional = criarProfissionalConfiguradaComToken("m3c.nao-dona-profissional@example.com", "73022233344", "Profissional Nao Dona", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "12:00");
+        ProfissionalConfigurada profissional = criarProfissionalConfiguradaComToken("m3c.nao-dona-profissional@example.com", "73022233344", "Profissional Nao Dona", "ATIVA", "APROVADO", true, "APROVADO", List.of(regiaoId), "QUINTA", "08:00", "18:00");
 
         mockMvc.perform(post("/api/v1/solicitacoes/{id}/selecionados", solicitacaoId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenOutra)
@@ -5633,7 +5633,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         selecionarProfissionais(tokenCliente, solicitacaoId, List.of(profissional.perfilId()));
         criarConvitesLegadosParaTeste(solicitacaoId, List.of(profissional.perfilId()));
@@ -5664,7 +5664,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         selecionarProfissionais(tokenCliente, solicitacaoId, List.of(profissional.perfilId()));
         return new SolicitacaoSelecionada(tokenCliente, solicitacaoId, profissional.perfilId());
@@ -5704,7 +5704,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         selecionarProfissionais(tokenCliente, solicitacaoId, List.of(profissional.perfilId()));
         return new SolicitacaoSelecionada(tokenCliente, solicitacaoId, profissional.perfilId());
@@ -5725,7 +5725,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         selecionarProfissionais(tokenCliente, solicitacaoId, List.of(profissional.perfilId()));
         String gatewayPaymentId = "pay_" + prefixoEmail.replace('-', '_');
@@ -5783,7 +5783,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         selecionarProfissionais(tokenCliente, solicitacaoId, List.of(profissional.perfilId()));
         String gatewayPaymentId = "pay_" + prefixoEmail.replace('-', '_');
@@ -5825,7 +5825,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         selecionarProfissionais(tokenCliente, solicitacaoId, List.of(profissional.perfilId()));
 
@@ -5872,7 +5872,7 @@ class SolicitacaoFaxinaIntegrationTest {
                 List.of(regiaoId),
                 "QUINTA",
                 "08:00",
-                "12:00"
+                "18:00"
         );
         selecionarProfissionais(tokenCliente, solicitacaoId, List.of(profissional.perfilId()));
         Long conviteId = criarConvitesLegadosParaTeste(solicitacaoId, List.of(profissional.perfilId())).getFirst();

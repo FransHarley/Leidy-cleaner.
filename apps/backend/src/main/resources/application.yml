@@ -39,8 +39,11 @@ app:
       - ${APP_SECURITY_CORS_ALLOWED_ORIGIN_IONIC_WITH_PORT:ionic://localhost:*}
       - ${APP_SECURITY_CORS_ALLOWED_ORIGIN_WSL:http://172.*.*.*:5173}
   jwt:
-    secret: ${JWT_SECRET:dev-secret-change-me-with-at-least-32-characters}
+    secret: ${JWT_SECRET:}
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+  admin:
+    bootstrap-email: ${APP_ADMIN_EMAIL:}
+    bootstrap-password: ${APP_ADMIN_PASSWORD:}
   asaas:
     base-url: ${ASAAS_BASE_URL:https://api-sandbox.asaas.com/v3}
     api-key: ${ASAAS_API_KEY:}

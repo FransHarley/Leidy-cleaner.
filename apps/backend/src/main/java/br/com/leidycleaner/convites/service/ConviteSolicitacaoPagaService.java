@@ -107,8 +107,7 @@ public class ConviteSolicitacaoPagaService {
         solicitacao.marcarPagaAguardandoAceite();
         ConviteProfissional conviteSalvo = conviteProfissionalRepository.save(convite);
         
-        // Send push notification asynchronously without blocking convite creation
-        enviarPushNotificacaoConvite(selecionado.getProfissional().getId(), conviteSalvo.getId());
+        enviarPushNotificacaoConvite(selecionado.getProfissional().getUsuario().getId(), conviteSalvo.getId());
         
         return conviteSalvo;
     }

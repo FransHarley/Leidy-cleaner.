@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.leidycleaner.atendimentos.entity.AtendimentoFaxina;
+import br.com.leidycleaner.atendimentos.entity.StatusAtendimento;
 import br.com.leidycleaner.atendimentos.repository.AtendimentoFaxinaRepository;
 import br.com.leidycleaner.convites.dto.AdminConviteMonitoramentoDto;
 import br.com.leidycleaner.convites.dto.ConviteRespostaDto;
@@ -145,6 +146,7 @@ public class ConviteProfissionalService {
         validarConvitePertenceASolicitacao(convite, solicitacao);
         validarConviteRespondivel(convite);
         validarConviteNaoExpirado(convite);
+        validarProfissionalSemConflito(convite, solicitacao);
 
         OffsetDateTime agora = OffsetDateTime.now(clock);
         if (solicitacao.getStatus() == StatusSolicitacao.PAGA_AGUARDANDO_ACEITE) {
@@ -169,6 +171,43 @@ public class ConviteProfissionalService {
                 atendimento.getId(),
                 atendimento.getStatus()
         );
+    }
+
+    private void validarProfissionalSemConflito(ConviteProfissional convite, SolicitacaoFaxina solicitacao) {
+        Long profissionalId = convite.getProfissional().getId();
+        perfilProfissionalRepository.findByIdForUpdate(profissionalId)
+                .orElseThrow(() -> new BusinessException(
+                        "PROFISSIONAL_NOT_FOUND",
+                        "Profissional do convite nao encontrada",
+                        HttpStatus.NOT_FOUND
+                ));
+
+        OffsetDateTime inicio = solicitacao.getDataHoraDesejada();
+        OffsetDateTime fim = inicio.plusHours(solicitacao.getDuracaoEstimadaHoras());
+        boolean temConflito = atendimentoFaxinaRepository.findActiveForProfessionalsStartingBefore(
+                        List.of(profissionalId),
+                        List.of(
+                                StatusAtendimento.AGUARDANDO_PAGAMENTO,
+                                StatusAtendimento.CONFIRMADO,
+                                StatusAtendimento.EM_EXECUCAO
+                        ),
+                        fim
+                )
+                .stream()
+                .anyMatch(atendimento -> {
+                    OffsetDateTime inicioExistente = atendimento.getInicioPrevistoEm();
+                    OffsetDateTime fimExistente = inicioExistente.plusHours(
+                            atendimento.getSolicitacao().getDuracaoEstimadaHoras()
+                    );
+                    return inicioExistente.isBefore(fim) && fimExistente.isAfter(inicio);
+                });
+        if (temConflito) {
+            throw new BusinessException(
+                    "PROFISSIONAL_CONFLITO_ATENDIMENTO",
+                    "Profissional possui outro atendimento ativo neste horario",
+                    HttpStatus.CONFLICT
+            );
+        }
     }
 
     private ConviteRespostaDto aceitarConviteDeSolicitacaoPaga(

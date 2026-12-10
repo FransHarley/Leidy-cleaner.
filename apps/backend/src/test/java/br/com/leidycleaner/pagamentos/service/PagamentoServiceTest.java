@@ -1,6 +1,7 @@
 package br.com.leidycleaner.pagamentos.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -26,6 +27,7 @@ import br.com.leidycleaner.clientes.repository.PerfilClienteRepository;
 import br.com.leidycleaner.pagamentos.dto.PagamentoRequest;
 import br.com.leidycleaner.pagamentos.entity.MetodoPagamento;
 import br.com.leidycleaner.pagamentos.entity.Pagamento;
+import br.com.leidycleaner.core.exception.BusinessException;
 import br.com.leidycleaner.pagamentos.gateway.AsaasCobrancaRequest;
 import br.com.leidycleaner.pagamentos.gateway.AsaasCustomerGatewayResponse;
 import br.com.leidycleaner.pagamentos.gateway.AsaasCustomerRequest;
@@ -89,7 +91,6 @@ class PagamentoServiceTest {
                 atendimentoExpiracaoService,
                 pagamentoConfirmacaoService
         );
-        when(pagamentoRepository.save(any(Pagamento.class))).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     @Test
@@ -99,6 +100,7 @@ class PagamentoServiceTest {
         AtendimentoFaxina atendimento = mockAtendimento(perfilCliente);
         when(atendimentoFaxinaRepository.findByIdWithResumo(ATENDIMENTO_ID)).thenReturn(Optional.of(atendimento));
         when(pagamentoRepository.existsByAtendimentoId(ATENDIMENTO_ID)).thenReturn(false);
+        when(pagamentoRepository.save(any(Pagamento.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(perfilClienteRepository.findByIdForUpdate(PERFIL_CLIENTE_ID)).thenReturn(Optional.of(perfilCliente));
         when(asaasGatewayClient.criarCobranca(any())).thenReturn(gatewayResponse("pay_existente"));
 
@@ -117,6 +119,7 @@ class PagamentoServiceTest {
         AtendimentoFaxina atendimento = mockAtendimento(perfilCliente);
         when(atendimentoFaxinaRepository.findByIdWithResumo(ATENDIMENTO_ID)).thenReturn(Optional.of(atendimento));
         when(pagamentoRepository.existsByAtendimentoId(ATENDIMENTO_ID)).thenReturn(false);
+        when(pagamentoRepository.save(any(Pagamento.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(perfilClienteRepository.findByIdForUpdate(PERFIL_CLIENTE_ID)).thenReturn(Optional.of(perfilCliente));
         when(asaasGatewayClient.criarCliente(any())).thenReturn(new AsaasCustomerGatewayResponse("cus_cliente_novo"));
         when(asaasGatewayClient.criarCobranca(any())).thenReturn(gatewayResponse("pay_novo"));
@@ -135,6 +138,30 @@ class PagamentoServiceTest {
         assertThat(customerCaptor.getValue().cpfCnpj()).isEqualTo("98765432100");
         assertThat(perfilCliente.getAsaasCustomerId()).isEqualTo("cus_cliente_novo");
         assertThat(cobrancaCaptor.getValue().customerId()).isEqualTo("cus_cliente_novo");
+    }
+
+    @Test
+    void criarPagamentoDeSolicitacaoBloqueiaSolicitacaoERejeitaPagamentoExistente() {
+        Long solicitacaoId = 40L;
+        SolicitacaoFaxina solicitacao = org.mockito.Mockito.mock(SolicitacaoFaxina.class);
+        when(solicitacaoFaxinaRepository.findByIdAndClienteUsuarioIdForUpdate(solicitacaoId, USUARIO_ID))
+                .thenReturn(Optional.of(solicitacao));
+        when(solicitacao.getId()).thenReturn(solicitacaoId);
+        when(solicitacao.getStatus()).thenReturn(br.com.leidycleaner.solicitacoes.entity.StatusSolicitacao.AGUARDANDO_PAGAMENTO);
+        when(selecionadoRepository.countBySolicitacaoId(solicitacaoId)).thenReturn(1L);
+        when(pagamentoRepository.findBySolicitacaoIdForUpdate(solicitacaoId))
+                .thenReturn(Optional.of(org.mockito.Mockito.mock(Pagamento.class)));
+
+        assertThatThrownBy(() -> pagamentoService.criar(
+                USUARIO_ID,
+                new PagamentoRequest(null, solicitacaoId, MetodoPagamento.PIX)
+        ))
+                .isInstanceOfSatisfying(BusinessException.class, exception ->
+                        assertThat(exception.getCode()).isEqualTo("PAGAMENTO_JA_EXISTE")
+                );
+
+        verify(solicitacaoFaxinaRepository).findByIdAndClienteUsuarioIdForUpdate(solicitacaoId, USUARIO_ID);
+        verify(asaasGatewayClient, never()).criarCobranca(any());
     }
 
     private PerfilCliente novoPerfilCliente(String email, String cpf) {
