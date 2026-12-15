@@ -5,6 +5,7 @@ const previewAllowedHosts = [
   'wholesome-emotion-production.up.railway.app',
   'cleanerleidy.com.br',
   'www.cleanerleidy.com.br',
+  'app.cleanerleidy.com.br',
 ];
 
 export default defineConfig({
