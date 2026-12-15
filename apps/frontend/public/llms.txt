@@ -1,6 +1,6 @@
 # Leidy Cleaner Services
 
-URL: https://www.cleanerleidy.com.br
+URL: https://app.cleanerleidy.com.br
 
 Leidy Cleaner Services e uma plataforma para intermediacao de servicos de limpeza, conectando clientes que precisam contratar faxina com profissionais previamente cadastradas e verificadas.
 

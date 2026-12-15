@@ -20,4 +20,4 @@ Disallow: /pagamentos/
 Disallow: /api
 Disallow: /api/
 
-Sitemap: https://www.cleanerleidy.com.br/sitemap.xml
+Sitemap: https://app.cleanerleidy.com.br/sitemap.xml
