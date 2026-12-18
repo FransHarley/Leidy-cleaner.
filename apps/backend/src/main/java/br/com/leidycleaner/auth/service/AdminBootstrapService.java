@@ -22,7 +22,7 @@ import br.com.leidycleaner.usuarios.repository.UsuarioRepository;
 public class AdminBootstrapService implements ApplicationRunner {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AdminBootstrapService.class);
-    private static final int MINIMUM_PASSWORD_LENGTH = 16;
+    private static final int MINIMUM_PASSWORD_LENGTH = 8;
 
     private final UsuarioRepository usuarioRepository;
     private final RoleService roleService;
@@ -56,7 +56,7 @@ public class AdminBootstrapService implements ApplicationRunner {
             throw new IllegalStateException("APP_ADMIN_EMAIL e APP_ADMIN_PASSWORD devem ser configuradas juntas");
         }
         if (bootstrapPassword.length() < MINIMUM_PASSWORD_LENGTH) {
-            throw new IllegalStateException("APP_ADMIN_PASSWORD deve conter pelo menos 16 caracteres");
+            throw new IllegalStateException("APP_ADMIN_PASSWORD deve conter pelo menos 8 caracteres");
         }
 
         String email = bootstrapEmail.trim().toLowerCase(Locale.ROOT);

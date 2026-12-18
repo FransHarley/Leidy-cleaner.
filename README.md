@@ -148,7 +148,7 @@ ASAAS_CHECKOUT_EXPIRED_URL
 
 `JWT_SECRET` deve ser configurada com pelo menos 32 caracteres. O backend nao fornece
 um segredo JWT padrao. Para criar o primeiro administrador, configure `APP_ADMIN_EMAIL`
-e `APP_ADMIN_PASSWORD` (minimo de 16 caracteres) no ambiente de implantacao. O bootstrap
+e `APP_ADMIN_PASSWORD` (minimo de 8 caracteres) no ambiente de implantacao. O bootstrap
 cria a conta apenas se o e-mail ainda nao existir e nunca redefine a senha de uma conta
 existente. Sem essas variaveis, nenhuma conta administrativa padrao e criada.
 
