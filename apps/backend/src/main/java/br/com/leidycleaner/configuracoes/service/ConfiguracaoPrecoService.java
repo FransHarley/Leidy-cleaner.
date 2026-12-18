@@ -22,13 +22,16 @@ public class ConfiguracaoPrecoService {
 
     private final ConfiguracaoPrecoRepository configuracaoPrecoRepository;
     private final PricingProperties pricingProperties;
+    private final br.com.leidycleaner.auditoria.service.AuditService auditService;
 
     public ConfiguracaoPrecoService(
             ConfiguracaoPrecoRepository configuracaoPrecoRepository,
-            PricingProperties pricingProperties
+            PricingProperties pricingProperties,
+            br.com.leidycleaner.auditoria.service.AuditService auditService
     ) {
         this.configuracaoPrecoRepository = configuracaoPrecoRepository;
         this.pricingProperties = pricingProperties;
+        this.auditService = auditService;
     }
 
     @Transactional(readOnly = true)
@@ -56,7 +59,11 @@ public class ConfiguracaoPrecoService {
                 .skip(1)
                 .forEach(ConfiguracaoPreco::desativar);
 
-        return paraDto(configuracaoPrecoRepository.save(configuracao));
+        ConfiguracaoPreco salva = configuracaoPrecoRepository.save(configuracao);
+        auditService.registrar(
+                "PRECO_ALTERADO", "CONFIGURACAO_PRECO", salva.getId(),
+                "valorHora=" + request.valorHora() + ", comissao=" + request.percentualComissaoAgencia());
+        return paraDto(salva);
     }
 
     @Transactional(readOnly = true)
