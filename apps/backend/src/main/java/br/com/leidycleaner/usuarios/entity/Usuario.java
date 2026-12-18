@@ -185,4 +185,8 @@ public class Usuario {
     public void alterarStatusConta(StatusConta statusConta) {
         this.statusConta = statusConta;
     }
+
+    public void alterarSenhaHash(String senhaHash) {
+        this.senhaHash = senhaHash;
+    }
 }

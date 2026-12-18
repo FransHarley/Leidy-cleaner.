@@ -22,6 +22,8 @@ import br.com.leidycleaner.usuarios.dto.CadastroClienteRequest;
 import br.com.leidycleaner.usuarios.dto.CadastroProfissionalCompletoRequest;
 import br.com.leidycleaner.usuarios.dto.CadastroProfissionalRequest;
 import br.com.leidycleaner.usuarios.dto.CadastroUsuarioResponse;
+import br.com.leidycleaner.usuarios.dto.CriarAdminRequest;
+import br.com.leidycleaner.usuarios.dto.RedefinirSenhaUsuarioRequest;
 import br.com.leidycleaner.usuarios.dto.UsuarioResumoDto;
 import br.com.leidycleaner.usuarios.entity.StatusConta;
 import br.com.leidycleaner.usuarios.entity.TipoUsuario;
@@ -104,6 +106,23 @@ public class UsuarioController {
             @Valid @RequestBody AlterarStatusUsuarioRequest request
     ) {
         return ApiResponse.success(usuarioService.alterarStatus(id, request));
+    }
+
+    @PatchMapping("/{id}/senha")
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void redefinirSenha(
+            @PathVariable Long id,
+            @Valid @RequestBody RedefinirSenhaUsuarioRequest request
+    ) {
+        usuarioService.redefinirSenha(id, request);
+    }
+
+    @PostMapping("/admins")
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<UsuarioResumoDto> criarAdmin(@Valid @RequestBody CriarAdminRequest request) {
+        return ApiResponse.success(usuarioService.criarAdmin(request));
     }
 
     private String resolverIpOrigem(HttpServletRequest request) {

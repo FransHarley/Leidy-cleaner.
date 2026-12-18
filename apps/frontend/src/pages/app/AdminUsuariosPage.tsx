@@ -81,12 +81,20 @@ export function AdminUsuariosPage() {
               Consulte contas e vínculos de perfil em visão operacional somente leitura.
             </p>
           </div>
-          <Link
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-cyan-100 px-5 text-sm font-black text-cyan-700 transition hover:bg-cyan-50"
-            to="/app/admin"
-          >
-            Voltar
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-cyan-700 px-5 text-sm font-black text-white transition hover:bg-cyan-800"
+              to="/app/admin/usuarios/novo-admin"
+            >
+              Criar administrador
+            </Link>
+            <Link
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-cyan-100 px-5 text-sm font-black text-cyan-700 transition hover:bg-cyan-50"
+              to="/app/admin"
+            >
+              Voltar
+            </Link>
+          </div>
         </div>
       </section>
 
