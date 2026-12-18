@@ -65,6 +65,13 @@ class AdminGestaoUsuariosIntegrationTest {
                         .content("{\"senha\":\"SenhaRedefinida1\"}"))
                 .andExpect(status().isNoContent());
         assertThat(login("gestao.cliente@example.com", "SenhaRedefinida1")).isNotBlank();
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/admin/auditoria")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[?(@.acao=='USUARIO_SENHA_REDEFINIDA' && @.alvoId==" + cliente.getId() + ")].atorEmail")
+                        .value(org.hamcrest.Matchers.hasItem("gestao.admin@example.com")))
+                .andExpect(jsonPath("$.data[?(@.acao=='ADMIN_CRIADO')].detalhe")
+                        .value(org.hamcrest.Matchers.hasItem("email=novo.admin@example.com")));
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"gestao.cliente@example.com\",\"senha\":\"SenhaAntiga1\"}"))
@@ -88,6 +95,16 @@ class AdminGestaoUsuariosIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"senha\":\"SenhaRedefinida1\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void clienteNaoLeAuditoria() throws Exception {
+        criarUsuario("gestao.cliente4@example.com", "SenhaCliente1", TipoUsuario.CLIENTE, RoleName.ROLE_CLIENTE);
+        String token = login("gestao.cliente4@example.com", "SenhaCliente1");
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/admin/auditoria")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isForbidden());
     }
 

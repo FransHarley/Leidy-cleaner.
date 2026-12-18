@@ -17,6 +17,7 @@ import { AdminPagamentosPage } from '../pages/app/AdminPagamentosPage';
 import { AdminProfissionaisPage } from '../pages/app/AdminProfissionaisPage';
 import { AdminSolicitacaoDetalhePage } from '../pages/app/AdminSolicitacaoDetalhePage';
 import { AdminSolicitacoesPage } from '../pages/app/AdminSolicitacoesPage';
+import { AdminAuditoriaPage } from '../pages/app/AdminAuditoriaPage';
 import { AdminCriarAdminPage } from '../pages/app/AdminCriarAdminPage';
 import { AdminUsuarioDetalhePage } from '../pages/app/AdminUsuarioDetalhePage';
 import { AdminUsuariosPage } from '../pages/app/AdminUsuariosPage';
@@ -162,6 +163,7 @@ export function App() {
               <Route path="solicitacoes" element={<AdminSolicitacoesPage />} />
               <Route path="solicitacoes/:id" element={<AdminSolicitacaoDetalhePage />} />
               <Route path="usuarios" element={<AdminUsuariosPage />} />
+              <Route path="auditoria" element={<AdminAuditoriaPage />} />
               <Route path="usuarios/novo-admin" element={<AdminCriarAdminPage />} />
               <Route path="usuarios/:id" element={<AdminUsuarioDetalhePage />} />
             </Route>

@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.leidycleaner.auditoria.service.AuditService;
 import br.com.leidycleaner.auth.entity.RoleName;
 import br.com.leidycleaner.auth.service.RoleService;
 import br.com.leidycleaner.core.exception.BusinessException;
@@ -27,15 +28,18 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final RoleService roleService;
     private final PasswordEncoder passwordEncoder;
+    private final AuditService auditService;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             RoleService roleService,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            AuditService auditService
     ) {
         this.usuarioRepository = usuarioRepository;
         this.roleService = roleService;
         this.passwordEncoder = passwordEncoder;
+        this.auditService = auditService;
     }
 
     @Transactional(readOnly = true)
@@ -71,6 +75,7 @@ public class UsuarioService {
         return usuarioRepository.findById(usuarioId)
                 .map(usuario -> {
                     usuario.alterarStatusConta(request.statusConta());
+                    auditService.registrar("USUARIO_STATUS_ALTERADO", "USUARIO", usuarioId, "novoStatus=" + request.statusConta());
                     return UsuarioMapper.paraResumo(usuario);
                 })
                 .orElseThrow(() -> new BusinessException("USUARIO_NOT_FOUND", "Usuario nao encontrado"));
@@ -81,6 +86,7 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new BusinessException("USUARIO_NOT_FOUND", "Usuario nao encontrado"));
         usuario.alterarSenhaHash(passwordEncoder.encode(request.senha()));
+        auditService.registrar("USUARIO_SENHA_REDEFINIDA", "USUARIO", usuarioId, null);
     }
 
     @Transactional
@@ -99,7 +105,9 @@ public class UsuarioService {
                 StatusConta.ATIVA
         );
         admin.adicionarRole(roleService.buscarObrigatoria(RoleName.ROLE_ADMIN));
-        return UsuarioMapper.paraResumo(usuarioRepository.save(admin));
+        Usuario salvo = usuarioRepository.save(admin);
+        auditService.registrar("ADMIN_CRIADO", "USUARIO", salvo.getId(), "email=" + email);
+        return UsuarioMapper.paraResumo(salvo);
     }
 
     private String normalizarBusca(String search) {

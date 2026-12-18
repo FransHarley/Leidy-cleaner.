@@ -90,6 +90,12 @@ export function AdminUsuariosPage() {
             </Link>
             <Link
               className="inline-flex min-h-11 items-center justify-center rounded-lg border border-cyan-100 px-5 text-sm font-black text-cyan-700 transition hover:bg-cyan-50"
+              to="/app/admin/auditoria"
+            >
+              Auditoria
+            </Link>
+            <Link
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-cyan-100 px-5 text-sm font-black text-cyan-700 transition hover:bg-cyan-50"
               to="/app/admin"
             >
               Voltar

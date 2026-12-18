@@ -23,13 +23,16 @@ public class DocumentoVerificacaoService {
 
     private final DocumentoVerificacaoRepository documentoVerificacaoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final br.com.leidycleaner.auditoria.service.AuditService auditService;
 
     public DocumentoVerificacaoService(
             DocumentoVerificacaoRepository documentoVerificacaoRepository,
-            UsuarioRepository usuarioRepository
+            UsuarioRepository usuarioRepository,
+            br.com.leidycleaner.auditoria.service.AuditService auditService
     ) {
         this.documentoVerificacaoRepository = documentoVerificacaoRepository;
         this.usuarioRepository = usuarioRepository;
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -82,6 +85,7 @@ public class DocumentoVerificacaoService {
                 .orElseThrow(() -> new BusinessException("VERIFICACAO_NOT_FOUND", "Verificacao nao encontrada", HttpStatus.NOT_FOUND));
         Usuario admin = buscarUsuario(adminUsuarioId);
         documento.analisar(request.statusVerificacao(), request.observacaoAnalise(), admin);
+        auditService.registrar("VERIFICACAO_ANALISADA", "DOCUMENTO_VERIFICACAO", id, "status=" + request.statusVerificacao());
         return DocumentoVerificacaoMapper.paraDto(documento);
     }
 
