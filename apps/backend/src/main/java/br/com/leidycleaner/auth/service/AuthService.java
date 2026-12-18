@@ -7,6 +7,7 @@ import java.time.ZoneOffset;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -35,30 +36,42 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final PerfilProfissionalRepository perfilProfissionalRepository;
     private final DocumentoVerificacaoRepository documentoVerificacaoRepository;
+    private final LoginAttemptService loginAttemptService;
 
     public AuthService(
             UsuarioDetailsService usuarioDetailsService,
             JwtTokenProvider jwtTokenProvider,
             PasswordEncoder passwordEncoder,
             PerfilProfissionalRepository perfilProfissionalRepository,
-            DocumentoVerificacaoRepository documentoVerificacaoRepository
+            DocumentoVerificacaoRepository documentoVerificacaoRepository,
+            LoginAttemptService loginAttemptService
     ) {
         this.usuarioDetailsService = usuarioDetailsService;
         this.jwtTokenProvider = jwtTokenProvider;
         this.passwordEncoder = passwordEncoder;
         this.perfilProfissionalRepository = perfilProfissionalRepository;
         this.documentoVerificacaoRepository = documentoVerificacaoRepository;
+        this.loginAttemptService = loginAttemptService;
     }
 
     @Transactional
     public AuthLoginResponse login(AuthLoginRequest request) {
-        UsuarioPrincipal principal = (UsuarioPrincipal) usuarioDetailsService.loadUserByUsername(
-                request.email().trim().toLowerCase()
-        );
+        String email = request.email().trim().toLowerCase();
+        loginAttemptService.verificarNaoBloqueado(email);
+
+        UsuarioPrincipal principal;
+        try {
+            principal = (UsuarioPrincipal) usuarioDetailsService.loadUserByUsername(email);
+        } catch (UsernameNotFoundException exception) {
+            loginAttemptService.registrarFalha(email);
+            throw exception;
+        }
 
         if (!passwordEncoder.matches(request.senha(), principal.getPassword())) {
+            loginAttemptService.registrarFalha(email);
             throw new BadCredentialsException("Credenciais invalidas");
         }
+        loginAttemptService.registrarSucesso(email);
         if (!principal.isEnabled()) {
             throw new DisabledException("Conta inativa");
         }
