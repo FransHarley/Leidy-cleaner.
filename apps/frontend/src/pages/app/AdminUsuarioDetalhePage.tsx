@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FormAlert } from '../../components/ui/FormAlert';
 import { StateBox } from '../../components/ui/PageState';
 import { buscarUsuarioAdmin } from '../../features/admin/usuarios/adminUsuariosApi';
+import { AdminRedefinirSenhaForm } from '../../features/admin/usuarios/AdminRedefinirSenhaForm';
 import { AdminUsuarioInfoPanel } from '../../features/admin/usuarios/AdminUsuarioInfoPanel';
 import { useAuth } from '../../features/auth/useAuth';
 import { ApiError, getApiErrorMessage } from '../../services/apiClient';
@@ -58,7 +59,7 @@ export function AdminUsuarioDetalhePage() {
             <p className="text-xs font-black uppercase tracking-[0.16em] text-cyan-700">Administração</p>
             <h1 className="mt-3 text-3xl font-black tracking-normal text-slate-900 md:text-4xl">Detalhe do usuário</h1>
             <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-              Consulte os dados cadastrais desta conta. Esta visualizacao e somente leitura.
+              Consulte os dados cadastrais desta conta. Aqui você consulta os dados da conta e pode redefinir a senha.
             </p>
           </div>
           <Link
@@ -69,12 +70,6 @@ export function AdminUsuarioDetalhePage() {
           </Link>
         </div>
       </section>
-
-      <FormAlert
-        tone="info"
-        title="Visão somente leitura"
-        message="A administração pode consultar a conta, mas bloqueio, reset de senha e exclusão não fazem parte desta etapa."
-      />
 
       {usuarioQuery.isLoading && <StateBox tone="loading" title="Carregando usuário" description="Buscando os dados operacionais." />}
 
@@ -88,6 +83,8 @@ export function AdminUsuarioDetalhePage() {
       )}
 
       {usuarioQuery.data && <AdminUsuarioInfoPanel usuario={usuarioQuery.data} />}
+
+      {usuarioQuery.data && <AdminRedefinirSenhaForm usuarioId={usuarioId} />}
     </div>
   );
 }

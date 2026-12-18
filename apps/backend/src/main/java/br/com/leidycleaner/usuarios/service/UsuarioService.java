@@ -3,15 +3,21 @@ package br.com.leidycleaner.usuarios.service;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.leidycleaner.auth.entity.RoleName;
+import br.com.leidycleaner.auth.service.RoleService;
 import br.com.leidycleaner.core.exception.BusinessException;
 import br.com.leidycleaner.usuarios.dto.AdminUsuarioResponse;
 import br.com.leidycleaner.usuarios.dto.AlterarStatusUsuarioRequest;
+import br.com.leidycleaner.usuarios.dto.CriarAdminRequest;
+import br.com.leidycleaner.usuarios.dto.RedefinirSenhaUsuarioRequest;
 import br.com.leidycleaner.usuarios.dto.UsuarioResumoDto;
 import br.com.leidycleaner.usuarios.entity.StatusConta;
 import br.com.leidycleaner.usuarios.entity.TipoUsuario;
+import br.com.leidycleaner.usuarios.entity.Usuario;
 import br.com.leidycleaner.usuarios.mapper.UsuarioMapper;
 import br.com.leidycleaner.usuarios.repository.UsuarioRepository;
 
@@ -19,9 +25,17 @@ import br.com.leidycleaner.usuarios.repository.UsuarioRepository;
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final RoleService roleService;
+    private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository usuarioRepository) {
+    public UsuarioService(
+            UsuarioRepository usuarioRepository,
+            RoleService roleService,
+            PasswordEncoder passwordEncoder
+    ) {
         this.usuarioRepository = usuarioRepository;
+        this.roleService = roleService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional(readOnly = true)
@@ -60,6 +74,32 @@ public class UsuarioService {
                     return UsuarioMapper.paraResumo(usuario);
                 })
                 .orElseThrow(() -> new BusinessException("USUARIO_NOT_FOUND", "Usuario nao encontrado"));
+    }
+
+    @Transactional
+    public void redefinirSenha(Long usuarioId, RedefinirSenhaUsuarioRequest request) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new BusinessException("USUARIO_NOT_FOUND", "Usuario nao encontrado"));
+        usuario.alterarSenhaHash(passwordEncoder.encode(request.senha()));
+    }
+
+    @Transactional
+    public UsuarioResumoDto criarAdmin(CriarAdminRequest request) {
+        String email = request.email().trim().toLowerCase();
+        if (usuarioRepository.existsByEmail(email)) {
+            throw new BusinessException("EMAIL_ALREADY_EXISTS", "Email ja cadastrado");
+        }
+
+        Usuario admin = new Usuario(
+                request.nomeCompleto().trim(),
+                email,
+                request.telefone().trim(),
+                passwordEncoder.encode(request.senha()),
+                TipoUsuario.ADMIN,
+                StatusConta.ATIVA
+        );
+        admin.adicionarRole(roleService.buscarObrigatoria(RoleName.ROLE_ADMIN));
+        return UsuarioMapper.paraResumo(usuarioRepository.save(admin));
     }
 
     private String normalizarBusca(String search) {

@@ -30,3 +30,26 @@ export function buscarUsuarioAdmin(token: string, usuarioId: number) {
     token,
   });
 }
+
+export function redefinirSenhaUsuarioAdmin(token: string, usuarioId: number, senha: string) {
+  return apiRequest<null>(`/usuarios/${usuarioId}/senha`, {
+    method: 'PATCH',
+    token,
+    body: JSON.stringify({ senha }),
+  });
+}
+
+export type CriarAdminPayload = {
+  nomeCompleto: string;
+  email: string;
+  telefone: string;
+  senha: string;
+};
+
+export function criarAdmin(token: string, payload: CriarAdminPayload) {
+  return apiRequest<AdminUsuario>('/usuarios/admins', {
+    method: 'POST',
+    token,
+    body: JSON.stringify(payload),
+  });
+}
