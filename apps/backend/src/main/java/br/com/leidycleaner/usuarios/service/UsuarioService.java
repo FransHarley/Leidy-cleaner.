@@ -12,6 +12,7 @@ import br.com.leidycleaner.auth.entity.RoleName;
 import br.com.leidycleaner.auth.service.RoleService;
 import br.com.leidycleaner.core.exception.BusinessException;
 import br.com.leidycleaner.usuarios.dto.AdminUsuarioResponse;
+import br.com.leidycleaner.usuarios.dto.AlterarPropriaSenhaRequest;
 import br.com.leidycleaner.usuarios.dto.AlterarStatusUsuarioRequest;
 import br.com.leidycleaner.usuarios.dto.CriarAdminRequest;
 import br.com.leidycleaner.usuarios.dto.RedefinirSenhaUsuarioRequest;
@@ -87,6 +88,16 @@ public class UsuarioService {
                 .orElseThrow(() -> new BusinessException("USUARIO_NOT_FOUND", "Usuario nao encontrado"));
         usuario.alterarSenhaHash(passwordEncoder.encode(request.senha()));
         auditService.registrar("USUARIO_SENHA_REDEFINIDA", "USUARIO", usuarioId, null);
+    }
+
+    @Transactional
+    public void alterarPropriaSenha(Long usuarioId, AlterarPropriaSenhaRequest request) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new BusinessException("USUARIO_NOT_FOUND", "Usuario nao encontrado"));
+        if (!passwordEncoder.matches(request.senhaAtual(), usuario.getSenhaHash())) {
+            throw new BusinessException("INVALID_CURRENT_PASSWORD", "Senha atual incorreta");
+        }
+        usuario.alterarSenhaHash(passwordEncoder.encode(request.novaSenha()));
     }
 
     @Transactional

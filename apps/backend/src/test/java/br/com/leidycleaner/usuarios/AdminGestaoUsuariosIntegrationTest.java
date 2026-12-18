@@ -109,6 +109,25 @@ class AdminGestaoUsuariosIntegrationTest {
     }
 
     @Test
+    void usuarioAlteraPropriaSenhaComSenhaAtualCorreta() throws Exception {
+        criarUsuario("gestao.cliente5@example.com", "SenhaAntiga1", TipoUsuario.CLIENTE, RoleName.ROLE_CLIENTE);
+        String token = login("gestao.cliente5@example.com", "SenhaAntiga1");
+
+        mockMvc.perform(patch("/api/v1/usuarios/me/senha")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"senhaAtual\":\"errada123\",\"novaSenha\":\"SenhaNova123\"}"))
+                .andExpect(status().is4xxClientError());
+
+        mockMvc.perform(patch("/api/v1/usuarios/me/senha")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"senhaAtual\":\"SenhaAntiga1\",\"novaSenha\":\"SenhaNova123\"}"))
+                .andExpect(status().isNoContent());
+        assertThat(login("gestao.cliente5@example.com", "SenhaNova123")).isNotBlank();
+    }
+
+    @Test
     void redefinirSenhaRejeitaSenhaCurta() throws Exception {
         criarUsuario("gestao.admin3@example.com", "SenhaAdmin1", TipoUsuario.ADMIN, RoleName.ROLE_ADMIN);
         String token = login("gestao.admin3@example.com", "SenhaAdmin1");

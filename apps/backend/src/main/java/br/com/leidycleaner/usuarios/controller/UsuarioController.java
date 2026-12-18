@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,7 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.leidycleaner.core.ApiPaths;
 import br.com.leidycleaner.core.dto.ApiResponse;
+import br.com.leidycleaner.auth.security.UsuarioPrincipal;
 import br.com.leidycleaner.usuarios.dto.AdminUsuarioResponse;
+import br.com.leidycleaner.usuarios.dto.AlterarPropriaSenhaRequest;
 import br.com.leidycleaner.usuarios.dto.AlterarStatusUsuarioRequest;
 import br.com.leidycleaner.usuarios.dto.CadastroClienteRequest;
 import br.com.leidycleaner.usuarios.dto.CadastroProfissionalCompletoRequest;
@@ -106,6 +109,15 @@ public class UsuarioController {
             @Valid @RequestBody AlterarStatusUsuarioRequest request
     ) {
         return ApiResponse.success(usuarioService.alterarStatus(id, request));
+    }
+
+    @PatchMapping("/me/senha")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void alterarPropriaSenha(
+            @AuthenticationPrincipal UsuarioPrincipal principal,
+            @Valid @RequestBody AlterarPropriaSenhaRequest request
+    ) {
+        usuarioService.alterarPropriaSenha(principal.getId(), request);
     }
 
     @PatchMapping("/{id}/senha")

@@ -97,6 +97,12 @@ export function AuthenticatedLayout() {
                 <p className="truncate text-sm font-black text-slate-900">{user.nomeCompleto}</p>
                 <p className="text-xs font-semibold text-slate-500">{getProfileLabel(profile)}</p>
               </div>
+              <Link
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 transition hover:border-cyan-200 hover:bg-cyan-50 hover:text-cyan-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 sm:px-4"
+                to="/app/conta/senha"
+              >
+                Senha
+              </Link>
               <button
                 className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 transition hover:border-cyan-200 hover:bg-cyan-50 hover:text-cyan-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 sm:px-4"
                 type="button"

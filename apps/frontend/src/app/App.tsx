@@ -17,6 +17,7 @@ import { AdminPagamentosPage } from '../pages/app/AdminPagamentosPage';
 import { AdminProfissionaisPage } from '../pages/app/AdminProfissionaisPage';
 import { AdminSolicitacaoDetalhePage } from '../pages/app/AdminSolicitacaoDetalhePage';
 import { AdminSolicitacoesPage } from '../pages/app/AdminSolicitacoesPage';
+import { AlterarSenhaPage } from '../pages/app/AlterarSenhaPage';
 import { AdminAuditoriaPage } from '../pages/app/AdminAuditoriaPage';
 import { AdminCriarAdminPage } from '../pages/app/AdminCriarAdminPage';
 import { AdminUsuarioDetalhePage } from '../pages/app/AdminUsuarioDetalhePage';
@@ -114,6 +115,7 @@ export function App() {
         </Route>
         <Route path="app" element={<AuthenticatedLayout />}>
           <Route index element={<AppHomeRedirect />} />
+          <Route path="conta/senha" element={<AlterarSenhaPage />} />
           <Route path="ocorrencias" element={<OcorrenciasPage />} />
           <Route path="ocorrencias/nova" element={<NovaOcorrenciaPage />} />
           <Route path="ocorrencias/:id" element={<OcorrenciaDetalhePage />} />
